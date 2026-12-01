@@ -20,14 +20,24 @@ typedef struct {
     uint16_t pin;         /**< Pin index number (Valid range: 0 to 15). */
 } gpio_t;
 
-// User callback definition
-// TODO: change to void type if status not needed
+/**
+ * @brief EXTI callback, executed in ISR context.
+ *
+ * @todo Change the return type to void if the status is not needed (the value is currently ignored).
+ *
+ * @param[in] gpio Temporary descriptor of the pin that fired (port taken from the EXTI line owner).
+ * @return Ignored by the driver.
+ */
 typedef bmml_status_t (*gpio_callback_t)(const gpio_t *gpio);
 
 
+/**
+ * @struct exti_slot_t
+ * @brief State of one EXTI line (indexed by pin number 0..15 in gpio.c).
+ */
 typedef struct {
-    gpio_callback_t callback;
-    const GPIO_TypeDef *owner_port;
+    gpio_callback_t callback;           /**< Callback of the line, or NULL. */
+    const GPIO_TypeDef *owner_port;     /**< Port that owns the line, or NULL while it is free. */
 } exti_slot_t;
 
 
