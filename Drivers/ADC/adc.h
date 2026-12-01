@@ -58,15 +58,62 @@ typedef struct adc_t {
 
 
 
+/**
+ * @brief Acquires an ADC and arms scan acquisition into a RAM buffer through DMA.
+ *
+ * Claims the DMA2 stream bound to this ADC (callback adc_dma_isr), enables the ADC and DMA clocks and
+ * programs the DMA (circular, peripheral -> memory, 16 bit, NDTR = num_channels), the conversion
+ * sequence (SQR1 / SQR3), the sample time (SMPR1 / SMPR2) and ADC->CCR.ADCPRE (common to all ADCs).
+ * Then sets ADON and enables the DMA stream. Conversions do NOT start until adc_start().
+ *
+ * @pre `dma` must be DMA2 and `stream` the stream bound to `reg` in the resource table
+ *      (ADC1: Stream4, ADC2: Stream2, ADC3: Stream1).
+ * @note The ADC pins must be configured as GPIO_MODE_ANALOG by the caller.
+ *
+ * @param[in]  reg          ADC1, ADC2 or ADC3.
+ * @param[in]  dma          DMA2.
+ * @param[in]  stream       DMA2 stream bound to this ADC.
+ * @param[in]  mode         CONTINUOUS or SCAN. TIME_TRIGGER is not implemented and is rejected.
+ * @param[in]  channels     User-allocated array of `num_channels` entries; must outlive the handle.
+ * @param[in]  num_channels Number of channels in the sequence (1..6).
+ * @param[out] data_buffer  Destination for the samples, at least `num_channels` elements; data_buffer[i] is channel channels[i].
+ *                          Must outlive the handle.
+ * @param[in]  sample_time  SMPx code 0..7, applied to every channel.
+ * @param[in]  cb           Called from the DMA ISR after every complete scan or after a DMA error. May be NULL.
+ * @param[out] out          Receives the handle on success; set to NULL on any failure.
+ * @return BMML_OK, BMML_INVALID_ARG (bad pointer / channel / count / sample_time / mode, wrong dma or stream),
+ *         BMML_BUSY (ADC or DMA stream already taken).
+ */
 bmml_status_t adc_dma_acquire(ADC_TypeDef *reg, DMA_TypeDef *dma, uint8_t stream, adc_mode_t mode, adc_channel_config_t *channels, 
     uint8_t num_channels, uint16_t *data_buffer, uint8_t sample_time, adc_callback_t cb, adc_t **out);
 
+/**
+ * @brief Starts conversion by software (CR2.SWSTART).
+ *
+ * In SCAN mode one pass of the sequence is converted per call. In CONTINUOUS mode the ADC then keeps
+ * scanning until adc_dma_release().
+ *
+ * @pre `adc` is a valid handle from adc_dma_acquire().
+ * @note Does nothing for TIME_TRIGGER (not implemented).
+ *
+ * @param[in] adc Handle to start.
+ */
 static inline void adc_start(adc_t *adc) {
     if(adc->mode == CONTINUOUS || adc->mode == SCAN)
         adc->res->reg->CR2 |= ADC_CR2_SWSTART;
     // TODO: TIME_TRIGGER
 }
 
+/**
+ * @brief Releases an ADC acquired with adc_dma_acquire().
+ *
+ * Switches the ADC off (CR1 / CR2 cleared), stops and releases the DMA stream, clears its flags and
+ * zeroes the handle. The ADC clock stays enabled. The handle must not be used afterwards.
+ *
+ * @param[in] adc Handle to release.
+ * @return BMML_OK, BMML_INVALID_ARG (NULL, unknown or not taken),
+ *         BMML_TIMEOUT if the DMA stream did not stop (the handle then stays taken).
+ */
 bmml_status_t adc_dma_release(adc_t *adc);
 
 

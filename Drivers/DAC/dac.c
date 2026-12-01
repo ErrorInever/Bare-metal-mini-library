@@ -36,8 +36,8 @@ bmml_status_t dac_dma_acquire(DAC_TypeDef *reg, DMA_TypeDef *dma, uint8_t stream
     if(idx < 0) return BMML_INVALID_ARG;
     int dma_idx = dma_res_idx(dma);
     if(dma_idx < 0) return BMML_INVALID_ARG;
-
-    // 1. Timer first: it validates the frequency and has no side effects on failure
+    
+    // 1. TIM6 basic timer for DAC trigger
     timer_basic_t *timer;
     bmml_status_t st = timer_basic_acquire_trigger(TIM6, sample_rate_hz, &timer);
     if(st != BMML_OK) return st;

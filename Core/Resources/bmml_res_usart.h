@@ -9,22 +9,28 @@ extern "C" {
 #include <stdint.h>
 #include "stm32f446xx.h"
 
+/** Number of USART/UART instances described in usart_res[]. */
 #define USART_RES_COUNT 6
 
+/**
+ * @struct usart_res_t
+ * @brief Static resource descriptor of one USART/UART instance.
+ */
 typedef struct {
-    USART_TypeDef *reg;
-    DMA_TypeDef *dma;
-    volatile uint32_t *rcc_reg;
-    uint32_t rcc_mask;
-    IRQn_Type usart_irq;
-    uint8_t  dma_tx_stream;
-    uint32_t dma_tx_channel;
-    uint8_t  dma_rx_stream;
-    uint32_t dma_rx_channel;
-    uint32_t tx_tcif_mask;
-    uint32_t rx_tcif_mask;
+    USART_TypeDef *reg;             /**< USART/UART base address. */
+    DMA_TypeDef *dma;               /**< DMA controller that serves this port (DMA1 or DMA2). */
+    volatile uint32_t *rcc_reg;     /**< RCC register with the clock enable bit (APB1ENR or APB2ENR). */
+    uint32_t rcc_mask;              /**< Clock enable mask inside rcc_reg. */
+    IRQn_Type usart_irq;            /**< Global USART/UART interrupt. */
+    uint8_t  dma_tx_stream;         /**< DMA stream for TX. */
+    uint32_t dma_tx_channel;        /**< DMA request channel (CHSEL) for TX. */
+    uint8_t  dma_rx_stream;         /**< DMA stream for RX. */
+    uint32_t dma_rx_channel;        /**< DMA request channel (CHSEL) for RX. */
+    uint32_t tx_tcif_mask;          /**< Transfer Complete flag mask of the TX stream in LISR/HISR. */
+    uint32_t rx_tcif_mask;          /**< Transfer Complete flag mask of the RX stream in LISR/HISR. */
 } usart_res_t;
 
+/** USART/UART resource table (USART1..3, UART4, UART5, USART6), indexed by usart_res_idx(). */
 static const usart_res_t usart_res[] = {
 
     /* USART1 */
@@ -130,7 +136,12 @@ static const usart_res_t usart_res[] = {
     },
 };
 
-// Get index of USART res
+/**
+ * @brief Finds the index of a USART/UART instance in usart_res[].
+ *
+ * @param[in] reg USART1, USART2, USART3, UART4, UART5 or USART6.
+ * @return Index into usart_res[], or -1 if `reg` is unknown.
+ */
 static inline int usart_res_idx(const USART_TypeDef *reg) {
     for(int i = 0; i < (int)USART_RES_COUNT; i++) {
         if(usart_res[i].reg == reg) return i;

@@ -16,9 +16,26 @@ extern "C" {
 #define BMML_IRQ_PRIORITY 5U
 #endif
 
+/** Handler fragment executed from the shared TIM6_DAC_IRQHandler (ISR context, no arguments). */
 typedef void (*shared_irq_handler_t)(void);
 
+/**
+ * @brief Registers the handler fragments of the shared TIM6/DAC interrupt vector.
+ *
+ * TIM6_DAC_IRQHandler (bmml_irq_shared.c) calls the timer part and then the DAC part. A NULL argument
+ * leaves the corresponding, previously registered fragment untouched.
+ *
+ * @param[in] timer_part Fragment that serves the TIM6 update event, or NULL.
+ * @param[in] dac_part   Fragment that serves the DAC interrupt (currently not used by any driver), or NULL.
+ */
 void bmml_register_tim6_dac_handler(shared_irq_handler_t timer_part, shared_irq_handler_t dac_part);
+
+/**
+ * @brief Removes handler fragments of the shared TIM6/DAC interrupt vector.
+ *
+ * @param[in] clear_timer true: remove the timer fragment.
+ * @param[in] clear_dac   true: remove the DAC fragment.
+ */
 void bmml_unregister_tim6_dac_handler(bool clear_timer, bool clear_dac);
 
 #ifdef __cplusplus
