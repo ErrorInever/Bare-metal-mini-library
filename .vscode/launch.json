@@ -16,6 +16,7 @@
             ],
             "gdbPath": "C:/Tools/arm-gnu-toolchain-15.3.rel2-mingw-w64-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb.exe",
             "showDevDebugOutput": "raw",
+            
         }
         
     ]

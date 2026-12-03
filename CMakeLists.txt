@@ -9,7 +9,7 @@ set(CMAKE_C_COMPILER arm-none-eabi-gcc)
 set(CMAKE_ASM_COMPILER arm-none-eabi-gcc)
 set(CMAKE_OBJCOPY arm-none-eabi-objcopy)
 set(CMAKE_SIZE arm-none-eabi-size)
-
+set(CMAKE_CXX_COMPILER arm-none-eabi-g++)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
@@ -20,7 +20,7 @@ endif()
 set(CMAKE_PROJECT_NAME STM32_BMML)
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
-project(${CMAKE_PROJECT_NAME} C ASM)
+project(${CMAKE_PROJECT_NAME} C CXX ASM)
 
 # 1b. Files that come from your STM32 package and are not part of this repository.
 #     Fail early with a clear message instead of a cryptic compiler/linker error.
@@ -60,6 +60,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/system_stm32f4xx.c
     startup_stm32f446xx.s
     Drivers/GPIO/gpio.c
+    Drivers/GPIO/gpio.cpp
     Drivers/TIMERS/timer.c
     Drivers/DAC/dac.c
     Drivers/ADC/adc.c
