@@ -1,0 +1,33 @@
+#ifndef GPIO_HPP
+#define GPIO_HPP
+
+#include "bmml_status.h"
+#include "gpio.h"
+#include <cstdint>
+
+class GPIO {
+    private:
+        gpio_t pin;
+
+    public:
+    GPIO(GPIO_TypeDef *port, uint16_t pin_number)
+        : pin{port, pin_number}
+    {}
+
+    bmml_status_t init(
+        gpio_mode_t mode,
+        gpio_pull_t pull,
+        gpio_speed_t speed,
+        gpio_otype_t otype
+    ) const;
+
+    void set() const;
+    void reset() const;
+    void toggle() const;
+
+    uint8_t read() const;
+
+};
+
+
+#endif
