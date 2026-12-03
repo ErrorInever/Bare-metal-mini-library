@@ -21,6 +21,9 @@ class GPIO {
         gpio_otype_t otype
     ) const;
 
+    bmml_status_t set_exti_callback(gpio_callback_t callback) const;
+    bmml_status_t enable_exti_isr(edge_type_t edge) const;
+
     void set() const;
     void reset() const;
     void toggle() const;
