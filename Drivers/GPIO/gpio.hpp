@@ -7,11 +7,11 @@
 
 class GPIO {
     private:
-        gpio_t pin;
+        gpio_t pin_;
 
     public:
     GPIO(GPIO_TypeDef *port, uint16_t pin_number)
-        : pin{port, pin_number}
+        : pin_{port, pin_number}
     {}
 
     bmml_status_t init(
